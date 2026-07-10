@@ -5,8 +5,7 @@
 
 # order in which configs override each other (/* - denotes a relative search path)
 defaults:
-  - colmap_3dgut_sparse.yaml
-  - override /strategy: mcmc
+  - colmap_3dgut_sparse_mcmc.yaml
   - _self_
 
 loss:

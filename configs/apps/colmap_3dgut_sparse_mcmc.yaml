@@ -5,6 +5,11 @@
 
 # order in which configs override each other (/* - denotes a relative search path)
 defaults:
-  - colmap_3dgut_sparse.yaml
-  - override /strategy: mcmc
+  - colmap_3dgut_mcmc.yaml
   - _self_
+
+novel_path: null
+selected_indices_file: null
+train_test_split_file: null
+image_path_override: null
+num_selected_indices: 1000000
