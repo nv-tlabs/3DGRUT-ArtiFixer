@@ -494,14 +494,25 @@ class Renderer:
             trajectory = []
             trajectory_intrinsics = []
             frame_sizes = set()
+            # Deduplicate identical per-frame intrinsics: each registered intrinsics
+            # entry materializes full-resolution ray tensors on CPU and GPU, so one
+            # entry per frame OOMs on long trajectories with shared cameras.
+            intr_id_by_values = {}
             for frame_idx, frame in enumerate(frames):
                 assert isinstance(frame, dict), f"{trajectory_file} frame {frame_idx} must be a mapping"
                 trajectory.append(frame["transform_matrix"])
                 intrinsics = self._frame_intrinsics(trajectory_data, frame)
                 frame_sizes.add((int(intrinsics["w"]), int(intrinsics["h"])))
-                intr_id = -(frame_idx + 1)
-                self.dataset.add_opencv_intrinsics_from_mapping(intr_id, intrinsics)
-                trajectory_intrinsics.append(intr_id)
+                intr_key = tuple(
+                    (key, float(value))
+                    for key, value in sorted(intrinsics.items())
+                    if isinstance(value, (int, float)) and not isinstance(value, bool)
+                )
+                if intr_key not in intr_id_by_values:
+                    intr_id = -(len(intr_id_by_values) + 1)
+                    self.dataset.add_opencv_intrinsics_from_mapping(intr_id, intrinsics)
+                    intr_id_by_values[intr_key] = intr_id
+                trajectory_intrinsics.append(intr_id_by_values[intr_key])
             assert (
                 len(frame_sizes) == 1
             ), f"{trajectory_file} must use one fixed resolution, got {sorted(frame_sizes)}"
