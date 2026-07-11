@@ -21,10 +21,8 @@ class HydraConfigTests(unittest.TestCase):
         with initialize_config_dir(config_dir=str(CONFIG_DIR), version_base=None):
             return compose(config_name=config_name, overrides=[])
 
-    def test_sparse_colmap_configs_compose_in_global_package(self) -> None:
+    def test_sparse_mcmc_configs_compose_in_global_package(self) -> None:
         expected_strategies = {
-            "apps/colmap_3dgut_sparse": "GSStrategy",
-            "apps/colmap_3dgut_sparse_lpips": "GSStrategy",
             "apps/colmap_3dgut_sparse_mcmc": "MCMCStrategy",
             "apps/colmap_3dgut_sparse_mcmc_lpips": "MCMCStrategy",
         }
