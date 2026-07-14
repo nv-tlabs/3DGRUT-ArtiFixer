@@ -21,7 +21,6 @@ from typing import Any
 import msgpack
 import numpy as np
 import torch
-from plyfile import PlyData, PlyElement
 
 import threedgrt_tracer
 import threedgrut.model.background as background
@@ -44,6 +43,16 @@ from threedgrut.utils.misc import (
     to_torch,
 )
 from threedgrut.utils.render import RGB2SH
+
+
+def _read_plydata(path):
+    """PLY I/O uses the optional plyfile package (GPLv3), which released
+    containers do not bundle; install it to load PLY point clouds."""
+    try:
+        from plyfile import PlyData
+    except ImportError as exc:
+        raise ImportError("Loading PLY point clouds requires the optional `plyfile` package: pip install plyfile") from exc
+    return PlyData.read(path)
 
 
 class MixtureOfGaussians(torch.nn.Module, ExportableModel):
@@ -266,7 +275,7 @@ class MixtureOfGaussians(torch.nn.Module, ExportableModel):
         logger.info(f"Loading fused point cloud from {pc_path}...")
 
         # Read PLY file
-        plydata = PlyData.read(pc_path)
+        plydata = _read_plydata(pc_path)
         vertices = plydata["vertex"]
 
         # Extract XYZ coordinates
@@ -293,7 +302,7 @@ class MixtureOfGaussians(torch.nn.Module, ExportableModel):
         )
 
     def init_from_pretrained_point_cloud(self, pc_path: str, set_optimizable_parameters: bool = True):
-        data = PlyData.read(pc_path)
+        data = _read_plydata(pc_path)
         num_gaussians = len(data["vertex"])
         self.positions = torch.nn.Parameter(
             to_torch(
@@ -714,7 +723,7 @@ class MixtureOfGaussians(torch.nn.Module, ExportableModel):
 
     @torch.no_grad()
     def init_from_ply(self, mogt_path: str, init_model=True):
-        plydata = PlyData.read(mogt_path)
+        plydata = _read_plydata(mogt_path)
 
         mogt_pos = np.stack(
             (
