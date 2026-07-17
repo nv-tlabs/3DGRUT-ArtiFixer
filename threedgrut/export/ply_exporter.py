@@ -17,10 +17,19 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from plyfile import PlyData, PlyElement
 
 from threedgrut.export.base import ExportableModel, ModelExporter
 from threedgrut.utils.logger import logger
+
+
+def _import_plyfile():
+    """PLY export uses the optional plyfile package (GPLv3), which released
+    containers do not bundle; install it to write PLY files."""
+    try:
+        from plyfile import PlyData, PlyElement
+    except ImportError as exc:
+        raise ImportError("Exporting PLY files requires the optional `plyfile` package: pip install plyfile") from exc
+    return PlyData, PlyElement
 
 
 class PLYExporter(ModelExporter):
@@ -80,5 +89,6 @@ class PLYExporter(ModelExporter):
             (positions, mogt_nrm, mogt_albedo, mogt_specular, mogt_densities, mogt_scales, mogt_rotation), axis=1
         )
         elements[:] = list(map(tuple, attributes))
+        PlyData, PlyElement = _import_plyfile()
         el = PlyElement.describe(elements, "vertex")
         PlyData([el]).write(output_path)
