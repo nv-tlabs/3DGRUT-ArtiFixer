@@ -880,6 +880,11 @@ class Trainer3DGRUT:
              dictionary of metrics computed and aggregated over validation set.
         """
 
+        if len(self.val_dataloader) == 0:
+            # Every image is a training view (the validation split is its empty complement).
+            logger.info(f"Step {self.global_step} -- No validation images; skipping validation.")
+            return {}
+
         profilers = {
             "inference": CudaTimer(),
         }

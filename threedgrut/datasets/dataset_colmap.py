@@ -527,6 +527,11 @@ class ColmapDataset(Dataset, BoundedMultiViewDataset, DatasetVisualization):
     @torch.no_grad()
     def compute_spatial_extents(self):
         camera_origins = torch.FloatTensor(self.poses[:, :, 3])
+        if camera_origins.shape[0] == 0:
+            # An empty split (e.g. the validation complement when every image is a
+            # selected training view) has no extent; the trainer skips it.
+            zeros = torch.zeros(3)
+            return zeros, torch.tensor(1.0), (zeros.clone(), zeros.clone())
         center = camera_origins.mean(dim=0)
         dists = torch.linalg.norm(camera_origins - center[None, :], dim=-1)
         mean_dist = torch.mean(dists)  # mean distance between of cameras from center
